@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Sky Jet</title>
+<meta name="claude:search" content="Game pesawat 3D untuk HP: rakit pesawat aerodinamis, terbang santai atau perang lawan bot, dapat uang saat mendarat, dan mabar lewat kode skuadron. Flight simulator arcade, dogfight.">
+<style>
+:root{color-scheme:dark;--bg:#10222e;--p:#1b3442;--t:#eef6f4;--a:#ffb020;--g:#5fe0c0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--t);font:600 14px/1.4 system-ui,sans-serif;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0}
+#ui{position:fixed;inset:0;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 16px 20px;background:#10222ee8;z-index:3;touch-action:pan-y}
+h1{margin:0 0 8px;font-size:30px;font-stretch:condensed;color:var(--a)}
+button,input{font:inherit;color:var(--t);background:var(--p);border:1px solid #4a7080;border-radius:6px;padding:10px 12px;margin:3px}
+button.on{background:var(--a);color:#10222e}
+#hud{display:none;position:fixed;inset:0;z-index:2;pointer-events:none}
+#hud>*{position:absolute;pointer-events:auto}
+#info{left:10px;top:calc(8px + env(safe-area-inset-top));white-space:pre;text-shadow:0 1px 3px #000;pointer-events:none}
+#stick{left:20px;bottom:30px;width:130px;height:130px;border:2px solid var(--g);border-radius:50%;background:#0003}
+#thr{right:14px;bottom:30px;width:44px;height:170px;writing-mode:vertical-lr;direction:rtl}
+#fire{right:74px;bottom:40px;width:76px;height:76px;border-radius:50%;background:#c6402fcc}
+#gear{right:74px;bottom:130px}
+#adi{background:#3f86c4}#exit{right:8px;top:calc(8px + env(safe-area-inset-top))}
+#msg{left:0;right:0;top:36%;text-align:center;font-size:20px;color:var(--a);text-shadow:0 2px 4px #000;pointer-events:none}
+#hud button{padding:4px 8px!important;margin:0;font-size:11px;background:#10222e80;min-height:30px}
+#hud #info{left:8px!important;top:44px!important;font-size:11px;line-height:1.35}
+#hud #exit{right:6px!important;top:6px!important}#hud #view{right:68px!important;top:6px!important}#hud #center{right:130px!important;top:6px!important}#hud #rot{right:232px!important;top:6px!important}#hud #gear{right:6px!important;top:40px!important;bottom:auto}
+#hud #thr{right:4px;bottom:8px;width:30px;height:120px;opacity:.75}
+#hud #stick{left:12px;bottom:10px;width:100px;height:100px;border-width:1px;background:#0001}
+#hud #rl,#hud #rr{bottom:10px;width:40px;height:40px;touch-action:none}#rl{left:120px}#rr{left:164px}
+#hud #fire{right:40px!important;bottom:10px!important;width:52px;height:52px;background:#c6402faa}
+#hud #roll{right:98px!important;bottom:10px!important}#hud #loop{right:98px!important;bottom:44px!important}
+#hud #att{left:calc(50% - 40px)!important;top:0;bottom:auto!important;transform:scale(.55);transform-origin:50% 0;margin-top:6px;opacity:.8}
+#hud #msg{top:30%;font-size:14px}
+@media(orientation:portrait){#hud #info{top:80px!important}#hud #att{top:140px}}
+#hud #map{position:absolute;right:40px;top:72px;width:88px;height:88px;border-radius:50%;background:#10222ea0}#hud #map.big{width:190px;height:190px}
+#hud #assist{left:120px;bottom:56px}#knob{position:absolute;left:34px;top:34px;width:32px;height:32px;border-radius:50%;background:#5fe0c0aa}
+#warn{left:0;right:0;top:44%;text-align:center;color:#ff5a4a;font-size:17px;text-shadow:0 1px 3px #000;pointer-events:none}
+#hud #spo{left:120px;bottom:90px}#hud #flp{left:120px;bottom:124px}
+#hud #center{right:175px!important;top:6px!important}#hud #rot{right:270px!important;top:6px!important}
+#hud #spo,#hud #flp,#hud #assist{display:none!important}
+#hud #cp{display:none;left:214px;bottom:8px;width:300px;grid-template-columns:repeat(4,1fr);gap:3px;padding:4px;background:#0b1620d0;border:1px solid #4a7080;border-radius:6px}
+.pb{font-size:9px!important;padding:2px!important;border-bottom:3px solid #a33!important;min-height:26px!important}.pb.on{border-bottom-color:#5fe0c0!important}
+#hud #park,#hud #dep{left:calc(50% - 60px);bottom:70px}
+@media(orientation:portrait){#hud #cp{left:8px;bottom:120px}}
+#hud #flash{inset:0;background:#fff;opacity:0;pointer-events:none}
+#ui{background:#0a1624!important}#ui button.on{background:#1e9bff;color:#fff;border-color:#1e9bff}#ui input{background:#0f2236;border-color:#1c3d58}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 0 10px;font-size:14px}.top b{color:#1e9bff;font-size:20px;letter-spacing:1px}
+.tabs{display:flex;gap:4px;margin-bottom:8px}.tabs button{flex:1;margin:0;padding:9px 4px;background:#12293e;border-color:#1c3d58;white-space:nowrap}
+.card{background:#102337;border:1px solid #1c3d58;border-radius:10px;padding:10px;margin:8px 0}.card h2{margin:2px 0;font-size:20px}small{color:#7fb4dd}
+.row{display:flex;justify-content:space-between;align-items:center;background:#102337;border:1px solid #1c3d58;border-radius:8px;padding:6px 10px;margin:5px 0}
+#hud #strip{left:8px;top:6px;display:flex;gap:2px;pointer-events:none}.sb{background:#0b1b2bcc;border:1px solid #2a5a7a;border-radius:4px;padding:1px 6px;text-align:center;min-width:44px;font:700 15px system-ui}.sb small{display:block;font-size:8px;font-weight:600}
+#hud #tg{display:none;width:44px;height:44px;box-sizing:border-box;border:2px solid #ffd60a;border-radius:4px;color:#fff;font-size:9px;padding-top:46px;text-align:center;pointer-events:none;white-space:nowrap}
+#hud #bo{inset:0;pointer-events:none;opacity:0}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0a1624"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sky Jet"></head><body>
+<div id="ui"><p style="padding:20px">Memuat Sky Jet...<br>Kalau tulisan ini tidak berubah, buka file ini lewat Chrome (bukan penampil file) dan pastikan internet aktif.</p><noscript><p>JavaScript dimatikan di penampil ini. Buka lewat Chrome.</p></noscript></div>
+<div id="hud"><div id="bo"></div><div id="info"></div><div id="msg"></div><div id="tg"></div><button id="msl" hidden style="right:98px;bottom:112px">Rudal</button><div id="strip"></div><div id="flash"></div><div id="cp"></div><button id="cobra" hidden style="right:98px;bottom:78px">Cobra</button><button id="park" hidden>Parkir ke gerbang</button><button id="dep" hidden>Berangkat</button><button id="skip" hidden style="top:48px;left:calc(50% - 30px)">Lewati</button><button id="pnl" style="right:6px;top:74px">Panel</button><div id="warn"></div><canvas id="map" width="200" height="200" aria-label="Peta"></canvas><button id="spo">Spoiler: off</button><button id="flp">Flap: off</button><button id="assist">Bantuan: on</button><div id="stick" aria-label="Pitch dan roll"><i id="knob"></i></div><button id="rl" aria-label="Rudder kiri">◀</button><button id="rr" aria-label="Rudder kanan">▶</button><input id="thr" type="range" min="0" max="100" value="0" aria-label="Gas"><button id="fire">TEMBAK</button><button id="gear">Roda</button><button id="roll" style="right:74px;bottom:180px">Barrel roll</button><button id="loop" style="right:74px;bottom:230px">Loop</button><button id="exit">Hangar</button><button id="rot" style="right:8px;top:calc(112px + env(safe-area-inset-top))">Miring</button><button id="center" style="right:8px;top:calc(164px + env(safe-area-inset-top))">Pandang depan</button><button id="view" style="right:8px;top:calc(60px + env(safe-area-inset-top))">Kokpit</button><div id="att" style="left:calc(50% - 40px);bottom:30px;width:80px;height:80px;border-radius:50%;overflow:hidden;border:2px solid #fff8;pointer-events:none"><div id="adi" style="position:absolute;inset:-40px"><div style="position:absolute;left:0;right:0;top:50%;height:200%;background:#7a5232;border-top:2px solid #fff"></div></div><div style="position:absolute;left:20px;right:20px;top:39px;height:3px;background:#ffb020"></div></div></div>
+<script>(function(){function show(t){var u=document.getElementById('ui');if(u&&/Memuat Sky Jet/.test(u.innerText)){u.innerHTML='<div style="padding:24px;font:14px system-ui;color:#fff">'+t+'<br><br><button onclick="location.reload()" style="padding:10px 18px">Muat ulang</button></div>'}}
+window.addEventListener('error',function(e){show('<b>Terjadi error saat memuat:</b><br>'+(e.message||'')+'<br><small>baris '+(e.lineno||'?')+'</small>')});
+window.addEventListener('unhandledrejection',function(e){show('<b>Error:</b> '+(e.reason&&e.reason.message||e.reason))});
+setTimeout(function(){show(typeof THREE==='undefined'?'<b>Pustaka 3D belum terunduh.</b><br>Sinyal lemah atau cdnjs terblokir. Coba pindah jaringan (Wi-Fi atau data lain) lalu muat ulang.':'<b>Masih memuat...</b><br>Kalau lebih dari 1 menit, tutup dan buka lagi.')},12000)})();</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>window.onerror=function(m,s,l){var u=document.getElementById('ui');if(u)u.innerHTML+='<p style="padding:0 20px;color:#ff8a80">Error: '+m+' (baris '+l+')</p>'};if(typeof THREE=='undefined'){var u0=document.getElementById('ui');if(u0)u0.innerHTML+='<p style="padding:0 20px;color:#ff8a80">Mesin 3D tidak termuat. Cek internet atau buka lewat Chrome.</p>'}</script>
+<script>
+const $=id=>document.getElementById(id),V=THREE.Vector3;
+const PARTS={
+ hidung:[['Bulat',0,.09,0],['Lancip',300,.05,0],['Jarum supersonik',900,.02,0]],
+ sayap:[['Lurus (santai)',0,.09,1.3],['Sapu belakang',500,.05,1],['Delta tempur',1200,.03,1.15]],
+ mesin:[['Baling turbo',0,90],['Jet',700,150],['Afterburner',1800,230]],
+ ekor:[['Standar',0],['Winglet (irit hambatan)',600],['Kanard (lincah)',900]],
+ cat:[['Abu',0,0x8fa6b2],['Merah',150,0xc0392b],['Hijau',150,0x2e8b57],['Hitam',300,0x2b3038],['Emas',900,0xd9a520]],
+ senjata:[['Senapan',0,10],['Meriam',600,20],['Rudal pelacak',1500,30]]};
+const blank=()=>({uang:200,own:{ekor:[0],cat:[0],hidung:[0],sayap:[0],mesin:[0],senjata:[0]},use:{hidung:0,sayap:0,mesin:0,senjata:0},teman:[]});
+let db={},user=null,save=blank(),mode='santai',code='',squad=null,peers=[],room=null;
+try{db=JSON.parse(localStorage.getItem('skyh'))||{}}catch(e){}
+const store=()=>{if(user){db[user].save=save;try{localStorage.setItem('skyh',JSON.stringify(db))}catch(e){}}};
+function real(s){const e=acSel();if(e){s.stall=e.t=='h'?1e5:Math.round(e.vr*.5144);s.max=Math.round(e.mx*.5144);s.at=e.t=='h'?0:e.t=='f'?9:e.t=='p'?2.2:e.t=='t'?2.6:e.t=='b'?4:Math.max(2.3,3.3-e.len*.011);s.turn=e.t=='h'?0:e.t=='f'?1.3:Math.max(.4,Math.min(1.3,1.35-e.len*.013));return s}s.stall=Math.round(.5144*[60,120,150][save.use.sayap]);s.at=[3.5,6,9][save.use.mesin];return s}
+const stats=()=>real(stats0()),stats0=()=>{if(mode=='santai'&&save.tipe)return{max:160+save.tipe*15,turn:save.tipe==1?.6:.45,stall:45,score:82,dmg:0,acc:35};const u=save.use,n=PARTS.hidung[u.hidung],w=PARTS.sayap[u.sayap],t=PARTS.mesin[u.mesin][2],cd=n[2]+w[2]-(u.ekor==1?.008:0);return{max:Math.round(t*(1.25-cd*1.5))+(u.jet|0)*25,turn:w[3]*(u.ekor==2?1.2:1)*(1+(u.jet|0)*.12),stall:u.sayap==0?35:u.sayap==1?48:55,score:Math.round(100-(cd-.05)*600),dmg:PARTS.senjata[u.senjata][2],acc:t/3}};
+
+let DEV=false,man=null,az=0,el=0,fx=[];
+function applyGfx(){const g=save.gfx??1;R.setPixelRatio([.75,1.25,Math.min(devicePixelRatio,2)][g]);R.setSize(innerWidth,innerHeight);const sh=g>0;if(R.shadowMap.enabled!==sh){R.shadowMap.enabled=sh;S.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}sun.castShadow=sh;S.fog.far=[3500,6500,8000][g];C.far=[5000,9000,13000][g];sky.scale.setScalar(C.far*.9/9000);C.updateProjectionMatrix()}
+const rotate=async()=>{try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){alertMsg()}};
+const alertMsg=()=>{const t='Tidak bisa otomatis. Aktifkan rotasi otomatis lalu miringkan HP.';if(fly)say(t,4);else hangar(t)};
+function puffAt(p,size,col,life,grow){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puff,color:col,transparent:true,depthWrite:false}));s.position.copy(p);s.scale.set(size,size,1);S.add(s);fx.push({s,t:life,l:life,grow})}
+function boom(p){for(let i=0;i<14;i++)puffAt(p.clone().add(new V(Math.random()*16-8,Math.random()*16-8,Math.random()*16-8)),10,i%3?0xff7a20:0x333333,1.2,30)}
+function login(err='',baru=false){$('ui').innerHTML=`<h1>Sky Jet${DEV?' Dev':''}</h1><button id="t0" class="${baru?'':'on'}">Masuk</button><button id="t1" class="${baru?'on':''}">Buat akun baru</button><p><input id="nm" placeholder="Nama pengguna" maxlength="14"><input id="pw" type="password" placeholder="Password">${baru?'<input id="pw2" type="password" placeholder="Ulangi password">':''}<button id="go" class="on">${baru?'Daftar':'Masuk'}</button></p><p>${err}</p><p>Akun tersimpan di HP ini saja. Jangan pakai password penting.</p>`;
+ $('t0').onclick=()=>login();$('t1').onclick=()=>login('',true);
+ $('go').onclick=()=>{const n=$('nm').value.trim().replace(/[^\w ]/g,''),p=$('pw').value;if(!n||!p)return login('Isi nama dan password.',baru);const k='u_'+n.toLowerCase();if(baru){if(db[k])return login('Nama itu sudah dipakai.',true);if(p!==$('pw2').value)return login('Ulangan password tidak sama.',true);db[k]={pw:p,name:n,save:blank()}}else{if(!db[k])return login('Akun belum ada. Buat akun baru dulu.');if(db[k].pw!==p)return login('Password salah.')}user=k;save=db[k].save;store();hangar()}}
+
+function hangar0(note=''){fly=false;$('hud').style.display='none';$('ui').style.display='block';DEV=!!db[user].dev;for(const k in PARTS){save.own[k]??=[0];save.use[k]??=0}if(DEV){save.uang=999999999;for(const k in PARTS)save.own[k]=PARTS[k].map((_,i)=>i)}const s=stats();
+ let h=`<h1>Hangar ${db[user].name}</h1><p>Uang: $${save.uang}. Aerodinamis: ${s.score}/100. Kecepatan maks ${s.max*1.944|0} kt, lepas landas ${s.stall*1.944|0} kt. ${note}</p>`;
+ for(const k in PARTS){h+=`<p>${k[0].toUpperCase()+k.slice(1)}</p>`;PARTS[k].forEach((p,i)=>h+=`<button data-k="${k}" data-i="${i}" class="${save.use[k]==i?'on':''}">${p[0]}${save.own[k].includes(i)?'':' $'+p[1]}</button>`)}
+ if(mode=='santai'){h+='<p>Pesawat</p>';['Jet','A320','A380','B737'].forEach((n,i)=>h+=`<button data-t="${i}" class="${(save.tipe|0)==i?'on':''}">${n}</button>`);h+='<p>Maskapai</p>';AL.forEach((a,i)=>h+=`<button data-a="${i}" class="${(save.al|0)==i?'on':''}">${a[0]}</button>`)}
+ h+=`<p>Grafik</p>${['Rendah','Sedang','Tinggi'].map((n,i)=>`<button data-g="${i}" class="${(save.gfx??1)==i?'on':''}">${n}</button>`).join('')}<p>Cuaca</p>${['Acak','Cerah','Hujan','Kabut','Petir','Pelangi','Ekstrem'].map((n,i)=>`<button data-w="${i-1}" class="${(save.wx??-1)==i-1?'on':''}">${n}</button>`).join('')}<p>Mode</p><button data-m="santai" class="${mode=='santai'?'on':''}">Terbang santai</button><button data-m="perang" class="${mode=='perang'?'on':''}">Perang</button>
+ <p>Mabar ${room?'':'(tidak tersedia di tampilan ini)'}</p><input id="code" placeholder="Kode skuadron" value="${code}" maxlength="12"><button id="on">Terbang online</button><button id="off" class="on">Terbang offline (bot)</button>
+ <p>Teman</p><input id="fr" placeholder="Nama teman" maxlength="14"><button id="add">Tambah teman</button><p>${save.teman.join(', ')||'Belum ada teman.'}</p><button id="out">Keluar akun</button><button id="rot1">Layar miring</button><p>${DEV?'Mode Dev aktif':'<input id="dc" type="password" placeholder="Kode Dev"><button id="dev">Aktifkan Dev</button>'}</p>`;
+ $('ui').innerHTML=h;
+ $('ui').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const{k,i}=b.dataset,n=+i;if(!save.own[k].includes(n)){const c=PARTS[k][n][1];if(save.uang<c)return hangar('Uang belum cukup, mendaratlah dulu.');save.uang-=c;save.own[k].push(n)}save.use[k]=n;store();hangar()});
+ $('ui').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;hangar()});
+ $('ui').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{save.wx=+b.dataset.w;store();hangar()});
+ $('ui').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{save.gfx=+b.dataset.g;store();hangar()});
+ $('ui').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{save.tipe=+b.dataset.t;store();hangar()});$('ui').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{save.al=+b.dataset.a;store();hangar()});
+ $('add').onclick=()=>{const f=$('fr').value.trim().replace(/[^\w ]/g,'');if(f&&!save.teman.includes(f))save.teman.push(f);store();hangar()};
+ $('out').onclick=()=>{user=null;DEV=false;login()};$('rot1').onclick=rotate;if(!DEV)$('dev').onclick=()=>{if($('dc').value!=='PETAKILAN-DEV')return hangar('Kode Dev salah.');db[user].dev=true;store();hangar()};
+ $('off').onclick=()=>start(false);
+ $('on').onclick=async()=>{code=$('code').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(!room||!code)return hangar(room?'Isi kode skuadron dulu.':'Online belum tersedia.');try{squad=await room.join('sq-'+code);squad.onPeers(c=>peers=c.peers);start(true)}catch(e){hangar('Gagal gabung: '+(e.message||e.code))}}}
+
+const INA=[['CGK Jakarta',-6.1256,106.6559],['DPS Bali',-8.7482,115.1672],['SUB Surabaya',-7.3798,112.7869],['KNO Medan',3.6422,98.8853],['BTH Batam',1.121,104.119],['UPG Makassar',-5.0617,119.554],['BPN Balikpapan',-1.2683,116.8943],['MDC Manado',1.5493,124.9259],['DJJ Jayapura',-2.5769,140.5164]],
+AIR=INA.map(a=>[Math.round((a[2]-106.6559)*110.5*Math.cos(a[1]*Math.PI/180)*10),Math.round(-(a[1]+6.1256)*111.3*10),a[0]]),
+AL=[['Garuda Indonesia',0x0a6bb5],['Lion Air',0xd62828],['Citilink',0x2e9e4f],['Batik Air',0xb3262d],['Super Air Jet',0xf2a900]];
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(65,1,1,12000);S.fog=new THREE.Fog(0xe8c2a0,1200,7000);
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+S.add(new THREE.HemisphereLight(0xbfdcff,0x4a5a35,.75));const sunDir=new V(.5,.35,-.8).normalize(),sun=new THREE.DirectionalLight(0xffd29a,1.3);S.add(sun,sun.target);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:600});
+const sky=new THREE.Mesh(new THREE.SphereGeometry(9000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{s:{value:sunDir}},vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 s;varying vec3 d;void main(){float h=max(d.y,0.),g=max(dot(d,s),0.);vec3 c=mix(vec3(.93,.72,.56),vec3(.16,.38,.72),pow(h,.45));c+=vec3(1.,.65,.3)*pow(g,12.)*.5+vec3(1.,.95,.8)*smoothstep(.9993,.9997,g);gl_FragColor=vec4(c,1.);}'}));S.add(sky);
+const tex=(n,draw,rep)=>{const c=document.createElement('canvas');c.width=c.height=n;draw(c.getContext('2d'),n);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep)}return t};
+const noise=(base,a)=>(x,n)=>{x.fillStyle=base;x.fillRect(0,0,n,n);for(let i=0;i<2500;i++){x.fillStyle=`rgba(${i%2?'255,255,255':'0,0,0'},${a})`;x.fillRect(Math.random()*n,Math.random()*n,3,3)}};
+const waves=tex(256,(x,n)=>{const im=x.createImageData(n,n),q=Math.PI*2/n;for(let i=0;i<n*n;i++){const u=i%n,v=i/n|0;im.data.set([128+40*Math.cos(q*(3*u+2*v))+25*Math.cos(q*(9*u-5*v)),128+40*Math.sin(q*(2*u-4*v))+25*Math.sin(q*(7*u+8*v)),230,255],i*4)}x.putImageData(im,0,0)},[220,220]);
+const mat=c=>new THREE.MeshPhongMaterial({color:c,flatShading:true,shininess:60});
+const mesh=(g,c,x=0,y=0,z=0,p=S)=>{const m=new THREE.Mesh(g,mat(c));m.position.set(x,y,z);p.add(m);return m};
+const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000),new THREE.MeshPhongMaterial({color:0x14566
